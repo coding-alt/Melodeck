@@ -1,0 +1,9 @@
+Melodeck / 音栈 Melodeck
+Copyright 2026 Melodeck contributors
+
+This project implements protocol-compatible adapters and product behavior informed by:
+- LenoMusic, https://github.com/cheng8214/LenoMusic, licensed under Apache-2.0.
+- LenoLang, https://github.com/cheng8214/LenoLang, licensed under MIT; LenoMusic is derived from LenoLang.
+
+The original LenoMusic copyright and license notices are retained in LICENSE and this NOTICE.
+No audio content, user credentials, or account data are included in this repository.

@@ -1,0 +1,40 @@
+[package]
+name = "melodeck"
+version = "1.0.0"
+description = "音栈 Melodeck — 本地优先的桌面音乐搜索、下载与播放器"
+authors = ["Melodeck Contributors"]
+license = "Apache-2.0"
+edition = "2021"
+rust-version = "1.85"
+
+[lib]
+name = "melodeck_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "stream"] }
+futures = "0.3"
+uuid = { version = "1", features = ["v4", "serde"] }
+dirs = "6"
+base64 = "0.22"
+md-5 = "0.10"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc", "block-padding"] }
+num-bigint = "0.4"
+num-traits = "0.2"
+rodio = { version = "0.23", default-features = false, features = ["playback", "mp3", "flac", "wav", "vorbis", "mp4"] }
+lofty = "0.22"
+flate2 = "1"
+encoding_rs = "0.8"
+url = "2"
+
+[dev-dependencies]
+tempfile = "3"

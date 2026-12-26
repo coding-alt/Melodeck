@@ -1,0 +1,101 @@
+:root {
+  --font-scale: 1;
+  --font-sans: "Noto Sans SC Variable", "Noto Sans SC", system-ui, sans-serif;
+  --font-display: "Outfit Variable", "Noto Sans SC Variable", system-ui, sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+
+  --radius-xs: 0.5rem;
+  --radius-sm: 0.75rem;
+  --radius-md: 1rem;
+  --radius-lg: 1.375rem;
+  --radius-xl: 1.75rem;
+  --radius-full: 999px;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --dur-slow: 360ms;
+
+  --nav-width: 5.5rem;
+  --player-height: 5.6rem;
+  --topbar-height: 4.6rem;
+
+  --primary: oklch(0.49 0.135 151);
+  --on-primary: oklch(0.99 0.008 150);
+  --primary-container: oklch(0.91 0.075 151);
+  --on-primary-container: oklch(0.27 0.07 151);
+  --secondary: oklch(0.63 0.155 48);
+  --secondary-container: oklch(0.93 0.07 56);
+  --on-secondary-container: oklch(0.32 0.09 46);
+  --tertiary: oklch(0.56 0.12 272);
+  --tertiary-container: oklch(0.92 0.055 274);
+  --on-tertiary-container: oklch(0.28 0.08 273);
+  --error: oklch(0.54 0.19 26);
+  --error-container: oklch(0.92 0.065 25);
+  --on-error-container: oklch(0.33 0.12 25);
+
+  --background: oklch(0.975 0.01 82);
+  --on-background: oklch(0.22 0.018 76);
+  --surface: oklch(0.99 0.007 82);
+  --surface-dim: oklch(0.93 0.013 82);
+  --surface-container-low: oklch(0.963 0.012 82);
+  --surface-container: oklch(0.94 0.014 82);
+  --surface-container-high: oklch(0.915 0.016 82);
+  --surface-container-highest: oklch(0.89 0.018 82);
+  --on-surface: oklch(0.22 0.018 76);
+  --on-surface-variant: oklch(0.43 0.025 76);
+  --outline: oklch(0.71 0.022 78);
+  --outline-variant: oklch(0.86 0.018 82);
+  --scrim: oklch(0.08 0.01 70 / 0.46);
+  --shadow: 0 1.25rem 3.5rem oklch(0.18 0.03 70 / 0.11);
+  --shadow-soft: 0 0.4rem 1.4rem oklch(0.18 0.03 70 / 0.07);
+  --state-hover: oklch(0.25 0.02 76 / 0.07);
+  --state-press: oklch(0.25 0.02 76 / 0.12);
+
+  --nav-bg: oklch(0.935 0.015 83);
+  --player-bg: oklch(0.975 0.012 82 / 0.94);
+  --hero-start: oklch(0.91 0.075 151);
+  --hero-end: oklch(0.94 0.06 70);
+  --code-bg: oklch(0.915 0.015 82);
+}
+
+:root[data-theme="dark"] {
+  --primary: oklch(0.78 0.13 153);
+  --on-primary: oklch(0.22 0.07 151);
+  --primary-container: oklch(0.33 0.075 151);
+  --on-primary-container: oklch(0.9 0.07 151);
+  --secondary: oklch(0.8 0.12 58);
+  --secondary-container: oklch(0.36 0.08 49);
+  --on-secondary-container: oklch(0.93 0.06 58);
+  --tertiary: oklch(0.78 0.11 278);
+  --tertiary-container: oklch(0.35 0.085 274);
+  --on-tertiary-container: oklch(0.91 0.055 276);
+  --error: oklch(0.76 0.15 27);
+  --error-container: oklch(0.35 0.12 25);
+  --on-error-container: oklch(0.93 0.055 27);
+
+  --background: oklch(0.145 0.014 76);
+  --on-background: oklch(0.92 0.014 82);
+  --surface: oklch(0.175 0.016 77);
+  --surface-dim: oklch(0.125 0.012 76);
+  --surface-container-low: oklch(0.195 0.017 77);
+  --surface-container: oklch(0.22 0.018 77);
+  --surface-container-high: oklch(0.25 0.02 77);
+  --surface-container-highest: oklch(0.29 0.022 77);
+  --on-surface: oklch(0.92 0.014 82);
+  --on-surface-variant: oklch(0.74 0.02 80);
+  --outline: oklch(0.54 0.022 78);
+  --outline-variant: oklch(0.34 0.02 78);
+  --scrim: oklch(0.03 0.01 70 / 0.66);
+  --shadow: 0 1.5rem 4rem oklch(0.02 0.01 70 / 0.48);
+  --shadow-soft: 0 0.5rem 1.6rem oklch(0.02 0.01 70 / 0.36);
+  --state-hover: oklch(0.95 0.01 80 / 0.08);
+  --state-press: oklch(0.95 0.01 80 / 0.14);
+
+  --nav-bg: oklch(0.125 0.014 76);
+  --player-bg: oklch(0.175 0.016 77 / 0.94);
+  --hero-start: oklch(0.28 0.07 151);
+  --hero-end: oklch(0.32 0.06 55);
+  --code-bg: oklch(0.225 0.018 77);
+}
