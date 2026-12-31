@@ -198,6 +198,28 @@ export function SearchPage() {
     setLastRowIndex(index);
   };
 
+  const openContextForButton = (
+    button: HTMLButtonElement,
+    track: Track,
+    rowIndex: number,
+  ) => {
+    const rect = button.getBoundingClientRect();
+    setMenuPosition(null);
+    setContextMenu({
+      anchor: {
+        type: "element",
+        rect: {
+          left: rect.left,
+          right: rect.right,
+          top: rect.top,
+          bottom: rect.bottom,
+        },
+      },
+      track,
+      rowIndex,
+    });
+  };
+
   const openContextForRow = (event: React.MouseEvent, track: Track, rowIndex: number) => {
     event.preventDefault();
     if (rowIndex >= 0 && !rowSelection.has(trackKey(track))) setRowSelection(new Set([trackKey(track)]));
@@ -583,23 +605,18 @@ export function SearchPage() {
                     <button
                       type="button"
                       className="row-more"
+                      // Open before focus changes so the first click is never swallowed.
+                      onPointerDown={(event) => {
+                        if (event.button !== 0) return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        openContextForButton(event.currentTarget, track, index);
+                      }}
                       onClick={(event) => {
                         event.stopPropagation();
-                        const rect = event.currentTarget.getBoundingClientRect();
-                        setMenuPosition(null);
-                        setContextMenu({
-                          anchor: {
-                            type: "element",
-                            rect: {
-                              left: rect.left,
-                              right: rect.right,
-                              top: rect.top,
-                              bottom: rect.bottom,
-                            },
-                          },
-                          track,
-                          rowIndex: index,
-                        });
+                        if (event.detail === 0) {
+                          openContextForButton(event.currentTarget, track, index);
+                        }
                       }}
                       aria-label={`${track.title} 更多操作`}
                     >
