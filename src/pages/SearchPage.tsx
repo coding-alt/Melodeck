@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   ArrowDownUp,
   Check,
@@ -23,6 +24,7 @@ import {
 } from "lucide-react";
 import * as api from "../lib/api";
 import { formatDuration, formatMatches, trackMatchesFilter } from "../lib/format";
+import { placeContextMenu, type MenuAnchor, type MenuPosition } from "../lib/menuPosition";
 import { trackKey, useAppStore } from "../store/appStore";
 import type { Track } from "../types";
 import { TrackArtwork } from "../components/TrackArtwork";
@@ -30,8 +32,7 @@ import { TrackArtwork } from "../components/TrackArtwork";
 const SUGGESTIONS = ["周杰伦", "晴天", "林俊杰", "陈奕迅", "邓紫棋"];
 
 interface ContextMenuState {
-  x: number;
-  y: number;
+  anchor: MenuAnchor;
   track: Track;
   rowIndex: number;
 }
@@ -70,22 +71,50 @@ export function SearchPage() {
   const [rowSelection, setRowSelection] = useState<Set<string>>(new Set());
   const [lastRowIndex, setLastRowIndex] = useState(-1);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const closeContextMenu = () => {
+    setContextMenu(null);
+    setMenuPosition(null);
+  };
 
   useEffect(() => {
     if (!contextMenu) return;
-    const close = (event: MouseEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) setContextMenu(null);
+    const closeOutside = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) closeContextMenu();
     };
+    const closeForViewportChange = () => closeContextMenu();
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setContextMenu(null);
+      if (event.key === "Escape") closeContextMenu();
     };
-    window.addEventListener("mousedown", close);
+    window.addEventListener("mousedown", closeOutside);
     window.addEventListener("keydown", escape);
+    window.addEventListener("resize", closeForViewportChange);
+    window.addEventListener("scroll", closeForViewportChange, true);
     return () => {
-      window.removeEventListener("mousedown", close);
+      window.removeEventListener("mousedown", closeOutside);
       window.removeEventListener("keydown", escape);
+      window.removeEventListener("resize", closeForViewportChange);
+      window.removeEventListener("scroll", closeForViewportChange, true);
     };
+  }, [contextMenu]);
+
+  useLayoutEffect(() => {
+    if (!contextMenu || !menuRef.current) {
+      setMenuPosition(null);
+      return;
+    }
+    setMenuPosition(
+      placeContextMenu(
+        contextMenu.anchor,
+        {
+          width: menuRef.current.offsetWidth,
+          height: menuRef.current.offsetHeight,
+        },
+        { width: window.innerWidth, height: window.innerHeight },
+      ),
+    );
   }, [contextMenu]);
 
   useEffect(() => {
@@ -172,11 +201,9 @@ export function SearchPage() {
   const openContextForRow = (event: React.MouseEvent, track: Track, rowIndex: number) => {
     event.preventDefault();
     if (rowIndex >= 0 && !rowSelection.has(trackKey(track))) setRowSelection(new Set([trackKey(track)]));
-    const width = 238;
-    const height = 320;
+    setMenuPosition(null);
     setContextMenu({
-      x: Math.min(event.clientX, window.innerWidth - width - 14),
-      y: Math.min(event.clientY, window.innerHeight - height - 108),
+      anchor: { type: "point", x: event.clientX, y: event.clientY },
       track,
       rowIndex,
     });
@@ -212,7 +239,7 @@ export function SearchPage() {
   const contextAction = async (action: string) => {
     if (!contextMenu) return;
     const { track, rowIndex } = contextMenu;
-    setContextMenu(null);
+    closeContextMenu();
     if (action === "play") playTracks(visibleTracks, rowIndex);
     if (action === "download") void enqueueTracks([track], "download");
     if (action === "lyric") void enqueueTracks([track], "lyric_only");
@@ -559,9 +586,17 @@ export function SearchPage() {
                       onClick={(event) => {
                         event.stopPropagation();
                         const rect = event.currentTarget.getBoundingClientRect();
+                        setMenuPosition(null);
                         setContextMenu({
-                          x: Math.min(rect.right - 4, window.innerWidth - 252),
-                          y: Math.max(16, Math.min(rect.bottom + 4, window.innerHeight - 430)),
+                          anchor: {
+                            type: "element",
+                            rect: {
+                              left: rect.left,
+                              right: rect.right,
+                              top: rect.top,
+                              bottom: rect.bottom,
+                            },
+                          },
                           track,
                           rowIndex: index,
                         });
@@ -585,53 +620,59 @@ export function SearchPage() {
         </div>
       )}
 
-      {contextMenu && (
-        <div
-          ref={menuRef}
-          className="context-menu"
-          style={{ left: contextMenu.x, top: contextMenu.y }}
-          role="menu"
-          onContextMenu={(event) => event.preventDefault()}
-        >
-          <button type="button" role="menuitem" onClick={() => void contextAction("play")}>
-            <Music2 size={16} />
-            从此处开始播放
-          </button>
-          <button type="button" role="menuitem" onClick={() => void contextAction("download")}>
-            <Download size={16} />
-            下载这首歌
-          </button>
-          <button type="button" role="menuitem" onClick={() => void contextAction("lyric")}>
-            <FileMusic size={16} />
-            仅下载歌词
-          </button>
-          <button type="button" role="menuitem" onClick={() => void contextAction("copy")}>
-            <Copy size={16} />
-            复制“歌名 - 歌手”
-          </button>
-          <div className="context-menu__separator" />
-          <button type="button" role="menuitem" onClick={() => void contextAction("select-all")}>
-            <SelectAll size={16} />
-            全选当前结果
-          </button>
-          <button type="button" role="menuitem" onClick={() => void contextAction("select-none")}>
-            全不选
-          </button>
-          <div className="context-menu__separator" />
-          <button type="button" role="menuitem" onClick={() => void contextAction("locate")}>
-            <FolderOpen size={16} />
-            在文件夹中定位
-          </button>
-          <button type="button" role="menuitem" className="is-danger" onClick={() => void contextAction("delete")}>
-            <Trash2 size={16} />
-            删除本地文件…
-          </button>
-          <button type="button" role="menuitem" onClick={() => void contextAction("open-folder")}>
-            <FolderOpen size={16} />
-            打开下载目录
-          </button>
-        </div>
-      )}
+      {contextMenu &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="context-menu"
+            style={{
+              left: menuPosition?.left ?? -9999,
+              top: menuPosition?.top ?? -9999,
+              visibility: menuPosition ? "visible" : "hidden",
+            }}
+            role="menu"
+            onContextMenu={(event) => event.preventDefault()}
+          >
+            <button type="button" role="menuitem" onClick={() => void contextAction("play")}>
+              <Music2 size={16} />
+              从此处开始播放
+            </button>
+            <button type="button" role="menuitem" onClick={() => void contextAction("download")}>
+              <Download size={16} />
+              下载这首歌
+            </button>
+            <button type="button" role="menuitem" onClick={() => void contextAction("lyric")}>
+              <FileMusic size={16} />
+              仅下载歌词
+            </button>
+            <button type="button" role="menuitem" onClick={() => void contextAction("copy")}>
+              <Copy size={16} />
+              复制“歌名 - 歌手”
+            </button>
+            <div className="context-menu__separator" />
+            <button type="button" role="menuitem" onClick={() => void contextAction("select-all")}>
+              <SelectAll size={16} />
+              全选当前结果
+            </button>
+            <button type="button" role="menuitem" onClick={() => void contextAction("select-none")}>
+              全不选
+            </button>
+            <div className="context-menu__separator" />
+            <button type="button" role="menuitem" onClick={() => void contextAction("locate")}>
+              <FolderOpen size={16} />
+              在文件夹中定位
+            </button>
+            <button type="button" role="menuitem" className="is-danger" onClick={() => void contextAction("delete")}>
+              <Trash2 size={16} />
+              删除本地文件…
+            </button>
+            <button type="button" role="menuitem" onClick={() => void contextAction("open-folder")}>
+              <FolderOpen size={16} />
+              打开下载目录
+            </button>
+          </div>,
+          document.body,
+        )}
     </div>
   );
 }
