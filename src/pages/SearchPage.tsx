@@ -71,7 +71,11 @@ export function SearchPage() {
   const [lastRowIndex, setLastRowIndex] = useState(-1);
   const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
+  const [filterOpen, setFilterOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const filterPopoverRef = useRef<HTMLDivElement>(null);
+  const filterInputRef = useRef<HTMLInputElement>(null);
 
   const closeContextMenu = () => {
     setContextMenu(null);
@@ -98,6 +102,31 @@ export function SearchPage() {
       window.removeEventListener("scroll", closeForViewportChange, true);
     };
   }, [contextMenu]);
+
+  useEffect(() => {
+    if (!filterOpen) return;
+    const closeOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
+      if (
+        filterPopoverRef.current?.contains(target) ||
+        filterTriggerRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setFilterOpen(false);
+    };
+    const closeEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFilterOpen(false);
+    };
+    const focusFrame = requestAnimationFrame(() => filterInputRef.current?.focus());
+    window.addEventListener("mousedown", closeOutside);
+    window.addEventListener("keydown", closeEscape);
+    return () => {
+      cancelAnimationFrame(focusFrame);
+      window.removeEventListener("mousedown", closeOutside);
+      window.removeEventListener("keydown", closeEscape);
+    };
+  }, [filterOpen]);
 
   useLayoutEffect(() => {
     if (!contextMenu || !menuRef.current) {
@@ -174,6 +203,7 @@ export function SearchPage() {
   const handleClearFilters = () => {
     setFilterText("");
     setFormatFilter("");
+    setFilterOpen(false);
   };
 
   const handleRowClick = (event: React.MouseEvent, track: Track, index: number) => {
@@ -430,28 +460,6 @@ export function SearchPage() {
 
       <section className="results-toolbar">
         <div className="results-toolbar__left">
-          <div className="filter-box">
-            <Filter size={16} />
-            <input
-              value={filterText}
-              onChange={(event) => setFilterText(event.target.value)}
-              placeholder="筛选歌曲、歌手、专辑；支持 歌手: / 专辑: / 歌名:"
-              aria-label="筛选搜索结果"
-            />
-            {filterText && (
-              <button type="button" onClick={() => setFilterText("")} aria-label="清除筛选">
-                <X size={15} />
-              </button>
-            )}
-          </div>
-          {filterText || formatFilter ? (
-            <button type="button" className="text-button" onClick={handleClearFilters}>
-              清除筛选
-            </button>
-          ) : null}
-        </div>
-
-        <div className="results-toolbar__right">
           {searching && (
             <span className="search-live">
               <span className="pulse-dot" />
@@ -470,6 +478,48 @@ export function SearchPage() {
             </span>
           )}
         </div>
+
+        <div className="results-toolbar__right">
+          <button
+            ref={filterTriggerRef}
+            type="button"
+            className={`result-filter-trigger ${filterText ? "is-active" : ""} ${filterOpen ? "is-open" : ""}`}
+            onClick={() => setFilterOpen((open) => !open)}
+            title="仅在当前搜索结果中筛选，不会重新联网搜索"
+            aria-expanded={filterOpen}
+          >
+            <Filter size={14} />
+            {filterText ? "筛选中" : "筛选"}
+            {filterText && <span>{visibleTracks.length}</span>}
+          </button>
+        </div>
+
+        {filterOpen && (
+          <div ref={filterPopoverRef} className="filter-popover" role="dialog" aria-label="筛选当前结果">
+            <div className="filter-popover__heading">
+              <strong>筛选当前结果</strong>
+              <span>不会重新联网搜索</span>
+            </div>
+            <div className="filter-box filter-box--popover">
+              <Filter size={15} />
+              <input
+                ref={filterInputRef}
+                value={filterText}
+                onChange={(event) => setFilterText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape" || event.key === "Enter") setFilterOpen(false);
+                }}
+                placeholder="歌名 / 歌手 / 专辑，支持 歌手:周杰伦"
+                aria-label="筛选当前搜索结果"
+              />
+              {filterText && (
+                <button type="button" onClick={() => setFilterText("")} aria-label="清除结果筛选">
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </section>
 
       {tracks.length === 0 && !searching ? (
