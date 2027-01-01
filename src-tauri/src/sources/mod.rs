@@ -23,7 +23,7 @@ pub fn http_client() -> Client {
         .expect("build HTTP client")
 }
 
-pub async fn search_source(
+pub async fn search_source_base(
     client: &Client,
     source: &str,
     keyword: &str,
@@ -38,15 +38,41 @@ pub async fn search_source(
         "yinyueku" => yinyueku::search(client, keyword, limit).await?,
         other => return Err(format!("不支持的音源：{other}")),
     };
+    normalize_tracks(&mut tracks);
+    Ok(tracks)
+}
 
+pub async fn enrich_source_tracks(
+    client: &Client,
+    source: &str,
+    mut tracks: Vec<Track>,
+) -> Vec<Track> {
     if matches!(source, "netease" | "qq" | "kugou" | "yinyueku") {
         tracks = probe_candidates(client, source, tracks).await;
     }
-    for track in &mut tracks {
+    normalize_tracks(&mut tracks);
+    tracks
+}
+
+pub async fn search_source(
+    client: &Client,
+    source: &str,
+    keyword: &str,
+    limit: u32,
+) -> Result<Vec<Track>, String> {
+    let tracks = search_source_base(client, source, keyword, limit).await?;
+    if matches!(source, "netease" | "qq" | "kugou" | "yinyueku") {
+        Ok(enrich_source_tracks(client, source, tracks).await)
+    } else {
+        Ok(tracks)
+    }
+}
+
+fn normalize_tracks(tracks: &mut [Track]) {
+    for track in tracks {
         track.source_name = source_name(&track.source);
         track.normalized_availability();
     }
-    Ok(tracks)
 }
 
 pub async fn direct_url(client: &Client, track: &Track) -> Result<String, String> {
@@ -85,6 +111,7 @@ pub async fn fetch_lyric(client: &Client, track: &Track, mode: &str) -> Result<S
 }
 
 pub async fn probe_candidates(client: &Client, source: &str, tracks: Vec<Track>) -> Vec<Track> {
+    let concurrency = if source == "yinyueku" { 20 } else { 12 };
     stream::iter(tracks.into_iter().enumerate())
         .map(|(index, track)| {
             let client = client.clone();
@@ -106,9 +133,14 @@ pub async fn probe_candidates(client: &Client, source: &str, tracks: Vec<Track>)
                         }
                     }
                 } else if source == "netease" {
-                    if let Some((url, ext, bytes)) =
-                        thirdparty::resolve(&client, "netease", &track.id).await
-                    {
+                    let resolved = tokio::time::timeout(
+                        Duration::from_secs(2),
+                        thirdparty::resolve(&client, "netease", &track.id),
+                    )
+                    .await
+                    .ok()
+                    .flatten();
+                    if let Some((url, ext, bytes)) = resolved {
                         track.url = url;
                         if !ext.is_empty() {
                             track.format = ext;
@@ -120,8 +152,14 @@ pub async fn probe_candidates(client: &Client, source: &str, tracks: Vec<Track>)
                     }
                 } else if source == "qq" {
                     let mid = track.id.split('#').next().unwrap_or(&track.id).to_string();
-                    if let Some((url, ext, bytes)) = thirdparty::resolve(&client, "qq", &mid).await
-                    {
+                    let resolved = tokio::time::timeout(
+                        Duration::from_secs(2),
+                        thirdparty::resolve(&client, "qq", &mid),
+                    )
+                    .await
+                    .ok()
+                    .flatten();
+                    if let Some((url, ext, bytes)) = resolved {
                         let old_ext = track.format.clone();
                         track.url = url;
                         track.format = ext.clone();
@@ -134,9 +172,14 @@ pub async fn probe_candidates(client: &Client, source: &str, tracks: Vec<Track>)
                         }
                     }
                 } else if source == "kugou" && track.format.is_empty() {
-                    if let Some((url, ext, bytes)) =
-                        thirdparty::resolve(&client, "kugou", &track.id).await
-                    {
+                    let resolved = tokio::time::timeout(
+                        Duration::from_secs(2),
+                        thirdparty::resolve(&client, "kugou", &track.id),
+                    )
+                    .await
+                    .ok()
+                    .flatten();
+                    if let Some((url, ext, bytes)) = resolved {
                         track.url = url;
                         track.format = ext;
                         if bytes > 0 {
@@ -145,13 +188,17 @@ pub async fn probe_candidates(client: &Client, source: &str, tracks: Vec<Track>)
                         }
                     }
                 } else if source == "yinyueku" {
-                    yinyueku::probe(&client, &mut track).await;
+                    let _ = tokio::time::timeout(
+                        Duration::from_secs(4),
+                        yinyueku::probe(&client, &mut track),
+                    )
+                    .await;
                 }
                 track.normalized_availability();
                 (index, track)
             }
         })
-        .buffer_unordered(12)
+        .buffer_unordered(concurrency)
         .collect::<Vec<_>>()
         .await
         .into_iter()

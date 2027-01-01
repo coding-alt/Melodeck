@@ -82,7 +82,7 @@ pub async fn search(client: &Client, keyword: &str, limit: u32) -> Result<Vec<Tr
     let count = limit.to_string();
     let response = client
         .post(API)
-        .timeout(Duration::from_secs(12))
+        .timeout(Duration::from_secs(8))
         .form(&[
             ("types", "search"),
             ("count", count.as_str()),

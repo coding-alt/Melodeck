@@ -21,6 +21,27 @@ use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager, State};
 use tokio::time::Duration;
 
+fn emit_source_event(
+    app: &AppHandle,
+    query_id: &str,
+    source: &str,
+    tracks: Vec<Track>,
+    error: String,
+    elapsed_ms: u64,
+) {
+    let _ = app.emit(
+        "search://source",
+        SearchSourceEvent {
+            query_id: query_id.to_string(),
+            source: source.to_string(),
+            source_name: models::source_name(source),
+            tracks,
+            error,
+            elapsed_ms,
+        },
+    );
+}
+
 async fn run_source_search(
     app: AppHandle,
     client: reqwest::Client,
@@ -29,25 +50,62 @@ async fn run_source_search(
     keyword: String,
     limit: u32,
 ) {
-    let source_name = models::source_name(&source);
     let started = std::time::Instant::now();
-    let result = sources::search_source(&client, &source, &keyword, limit).await;
-    let elapsed_ms = started.elapsed().as_millis() as u64;
-    let (tracks, error) = match result {
-        Ok(tracks) => (tracks, String::new()),
-        Err(error) => (Vec::new(), error),
+    let base = match sources::search_source_base(&client, &source, &keyword, limit).await {
+        Ok(tracks) => tracks,
+        Err(error) => {
+            emit_source_event(
+                &app,
+                &query_id,
+                &source,
+                Vec::new(),
+                error,
+                started.elapsed().as_millis() as u64,
+            );
+            return;
+        }
     };
-    let _ = app.emit(
-        "search://source",
-        SearchSourceEvent {
-            query_id,
-            source,
-            source_name,
-            tracks,
-            error,
-            elapsed_ms,
-        },
+
+    if source == "yinyueku" {
+        let enriched = sources::enrich_source_tracks(&client, &source, base).await;
+        emit_source_event(
+            &app,
+            &query_id,
+            &source,
+            enriched,
+            String::new(),
+            started.elapsed().as_millis() as u64,
+        );
+        return;
+    }
+
+    emit_source_event(
+        &app,
+        &query_id,
+        &source,
+        base.clone(),
+        String::new(),
+        started.elapsed().as_millis() as u64,
     );
+
+    if matches!(source.as_str(), "netease" | "qq" | "kugou") && !base.is_empty() {
+        let enrich_app = app.clone();
+        tauri::async_runtime::spawn(async move {
+            let enrichment = sources::enrich_source_tracks(&client, &source, base);
+            if let Ok(enriched) = tokio::time::timeout(Duration::from_secs(5), enrichment).await {
+                if !enriched.is_empty() {
+                    emit_source_event(
+                        &enrich_app,
+                        &query_id,
+                        &source,
+                        enriched,
+                        String::new(),
+                        started.elapsed().as_millis() as u64,
+                    );
+                }
+            }
+        });
+    }
 }
 
 #[tauri::command]
@@ -108,8 +166,22 @@ fn start_search(
     let limit = request.limit.clamp(5, 50);
     let query_id = request.query_id;
     tauri::async_runtime::spawn(async move {
-        stream::iter(sources)
-            .for_each_concurrent(Some(5), |source| {
+        let (slow_sources, fast_sources): (Vec<_>, Vec<_>) =
+            sources.into_iter().partition(|source| source == "yinyueku");
+
+        for source in slow_sources {
+            tauri::async_runtime::spawn(run_source_search(
+                app.clone(),
+                client.clone(),
+                query_id.clone(),
+                source,
+                keyword.clone(),
+                limit,
+            ));
+        }
+
+        stream::iter(fast_sources)
+            .for_each_concurrent(Some(4), |source| {
                 let app = app.clone();
                 let client = client.clone();
                 let query_id = query_id.clone();

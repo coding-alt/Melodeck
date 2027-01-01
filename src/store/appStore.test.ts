@@ -110,6 +110,20 @@ describe("app store contracts", () => {
   });
 
 
+  it("finishes the fast search phase without clearing a slow source spinner", () => {
+    useAppStore.setState({
+      searchId: "query-fast",
+      tracks: [],
+      searching: true,
+      sourceStates: {
+        yinyueku: { loading: true, count: 0, error: "", elapsedMs: 0 },
+      },
+    });
+    useAppStore.getState().handleSearchComplete("query-fast");
+    expect(useAppStore.getState().searching).toBe(false);
+    expect(useAppStore.getState().sourceStates.yinyueku.loading).toBe(true);
+  });
+
   it("stores only concise friendly download errors", () => {
     const item = track();
     const task: DownloadTask = {

@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   CircleSlash2,
-  CloudDownload,
   Copy,
   Disc3,
   Download,
@@ -278,17 +277,21 @@ export function SearchPage() {
 
   return (
     <div className="page-page search-page">
-      <section className="search-hero">
+      <section className="search-hero search-hero--compact">
         <div className="search-hero__copy">
-          <div className="hero-eyebrow">
-            <Sparkles size={15} />
-            多音源聚合 · 本地优先
+          <div className="search-hero__heading">
+            <div>
+              <div className="hero-eyebrow">
+                <Sparkles size={13} />
+                五音源聚合 · 本地优先
+              </div>
+              <h2>
+                搜到一首，
+                <span>落进你的音栈。</span>
+              </h2>
+            </div>
+            <p>聚合酷我、网易云、酷狗、QQ 音乐与音乐库，双击结果即可播放。</p>
           </div>
-          <h2>
-            搜到一首，
-            <span>落进你的音栈。</span>
-          </h2>
-          <p>在酷我、网易云、酷狗、QQ 音乐与音乐库之间同时搜索，双击即可边下边播。</p>
 
           <form
             className="search-command"
@@ -297,7 +300,7 @@ export function SearchPage() {
               submitSearch();
             }}
           >
-            <Search size={21} />
+            <Search size={19} />
             <input
               value={keyword}
               onChange={(event) => setSearchKeyword(event.target.value)}
@@ -310,49 +313,19 @@ export function SearchPage() {
             />
             {keyword && (
               <button type="button" className="search-command__clear" onClick={() => setSearchKeyword("")} aria-label="清空关键词">
-                <X size={17} />
+                <X size={16} />
               </button>
             )}
             <button type="submit" className="m3-button m3-button--filled search-command__submit" disabled={searching}>
-              {searching ? <LoaderCircle size={18} className="spin" /> : <Search size={18} />}
+              {searching ? <LoaderCircle size={17} className="spin" /> : <Search size={17} />}
               {searching ? "搜索中" : "搜索"}
             </button>
           </form>
-
-          <div className="search-suggestions">
-            <span>试试</span>
-            {SUGGESTIONS.map((item) => (
-              <button key={item} type="button" onClick={() => submitSearch(item)}>
-                {item}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="search-hero__visual" aria-hidden="true">
-          <div className="hero-record">
-            <div className="hero-record__groove" />
-            <div className="hero-record__label">
-              <Disc3 size={40} />
-            </div>
-          </div>
-          <div className="hero-note hero-note--top">
-            <CloudDownload size={16} />
-            <span>Range 分片续传</span>
-          </div>
-          <div className="hero-note hero-note--bottom">
-            <FileMusic size={16} />
-            <span>歌词 · 封面 · 标签</span>
-          </div>
         </div>
       </section>
 
       <section className="search-controls surface-card">
-        <div className="control-line control-line--sources">
-          <div className="control-label">
-            <span>音源</span>
-            <small>{activeSources.length} 个已启用</small>
-          </div>
+        <div className="search-controls__top">
           <div className="source-chips" role="group" aria-label="选择音源">
             {sources.map((source) => {
               const checked = settings.sources.includes(source.id);
@@ -376,9 +349,7 @@ export function SearchPage() {
               );
             })}
           </div>
-        </div>
 
-        <div className="control-line control-line--options">
           <label className="compact-field">
             <span>格式</span>
             <span className="select-wrap">
@@ -395,7 +366,7 @@ export function SearchPage() {
           </label>
 
           <div className="compact-field">
-            <span>每源条数</span>
+            <span>每源</span>
             <div className="stepper">
               <button type="button" onClick={() => changeLimit(-5)} disabled={settings.limit <= 5} aria-label="减少条数">
                 −
@@ -406,7 +377,6 @@ export function SearchPage() {
               </button>
             </div>
           </div>
-
         </div>
 
         <div className="control-line control-line--actions">

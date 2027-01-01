@@ -496,17 +496,10 @@ export const useAppStore = create<AppStore>((set, get) => ({
   handleSearchComplete: (queryId) => {
     const state = get();
     if (queryId !== state.searchId) return;
-    set((current) => ({
-      searching: false,
-      sourceStates: Object.fromEntries(
-        Object.entries(current.sourceStates).map(([key, value]) => [
-          key,
-          { ...value, loading: false },
-        ]),
-      ),
-    }));
+    set({ searching: false });
     const after = get();
-    if (after.tracks.length === 0) {
+    const stillLoading = Object.values(after.sourceStates).some((item) => item.loading);
+    if (after.tracks.length === 0 && !stillLoading) {
       const errors = Object.values(after.sourceStates).filter((item) => item.error);
       after.showSnackbar(
         errors.length
