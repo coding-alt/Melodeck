@@ -346,7 +346,20 @@ export function SearchPage() {
                 <X size={16} />
               </button>
             )}
-            <button type="submit" className="m3-button m3-button--filled search-command__submit" disabled={searching}>
+            <button
+              type="button"
+              className="m3-button m3-button--filled search-command__submit"
+              disabled={searching}
+              onPointerDown={(event) => {
+                if (event.button !== 0 || searching) return;
+                event.preventDefault();
+                event.stopPropagation();
+                submitSearch();
+              }}
+              onClick={(event) => {
+                if (event.detail === 0) submitSearch();
+              }}
+            >
               {searching ? <LoaderCircle size={17} className="spin" /> : <Search size={17} />}
               {searching ? "搜索中" : "搜索"}
             </button>

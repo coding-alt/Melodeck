@@ -162,7 +162,7 @@ select:focus-visible,
 }
 
 .nav-item:active .nav-item__indicator {
-  transform: scale(0.93);
+  opacity: 0.76;
 }
 
 .nav-item.is-active .nav-item__indicator {
@@ -304,7 +304,7 @@ select:focus-visible,
 }
 
 .status-pill--button {
-  transition: background var(--dur) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+  transition: background var(--dur) var(--ease-standard), filter var(--dur-fast) var(--ease-standard);
 }
 
 .status-pill--button:hover {
@@ -313,7 +313,7 @@ select:focus-visible,
 }
 
 .status-pill--button:active {
-  transform: scale(0.97);
+  filter: brightness(0.94);
 }
 
 .status-pill--active {
@@ -374,11 +374,11 @@ select:focus-visible,
   font-weight: 670;
   letter-spacing: 0.005em;
   white-space: nowrap;
-  transition: background var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard), box-shadow var(--dur) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+  transition: background var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard), box-shadow var(--dur) var(--ease-standard), filter var(--dur-fast) var(--ease-standard);
 }
 
 .m3-button:active:not(:disabled) {
-  transform: scale(0.975);
+  filter: brightness(0.94);
 }
 
 .m3-button--filled {
@@ -481,7 +481,7 @@ select:focus-visible,
   place-items: center;
   border-radius: var(--radius-full);
   color: var(--on-surface-variant);
-  transition: background var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+  transition: background var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard), filter var(--dur-fast) var(--ease-standard);
 }
 
 .icon-action-button:hover:not(:disabled) {
@@ -490,7 +490,7 @@ select:focus-visible,
 }
 
 .icon-action-button:active:not(:disabled) {
-  transform: scale(0.92);
+  filter: brightness(0.9);
 }
 
 .icon-action-button--primary {
@@ -591,13 +591,12 @@ select:focus-visible,
   background: color-mix(in oklab, var(--surface) 96%, transparent);
   color: var(--on-surface-variant);
   box-shadow: 0 0.65rem 1.6rem color-mix(in oklab, var(--on-primary-container) 9%, transparent);
-  transition: border-color var(--dur) var(--ease-standard), box-shadow var(--dur) var(--ease-standard), transform var(--dur) var(--ease-standard);
+  transition: border-color var(--dur) var(--ease-standard), box-shadow var(--dur) var(--ease-standard);
 }
 
 .search-command:focus-within {
   border-color: var(--primary);
   box-shadow: 0 0 0 0.22rem color-mix(in oklab, var(--primary) 15%, transparent), 0 0.65rem 1.7rem color-mix(in oklab, var(--on-primary-container) 11%, transparent);
-  transform: translateY(-1px);
 }
 
 .search-command input {
@@ -651,12 +650,11 @@ select:focus-visible,
   background: color-mix(in oklab, var(--surface) 34%, transparent);
   color: var(--on-primary-container);
   font-weight: 610;
-  transition: background var(--dur) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+  transition: background var(--dur) var(--ease-standard), filter var(--dur-fast) var(--ease-standard);
 }
 
 .search-suggestions button:hover {
   background: color-mix(in oklab, var(--surface) 78%, transparent);
-  transform: translateY(-1px);
 }
 
 .search-hero__visual {
@@ -794,7 +792,7 @@ select:focus-visible,
   color: var(--on-surface-variant);
   font-size: 0.7rem;
   font-weight: 640;
-  transition: background var(--dur) var(--ease-standard), border-color var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard), transform var(--dur-fast);
+  transition: background var(--dur) var(--ease-standard), border-color var(--dur) var(--ease-standard), color var(--dur) var(--ease-standard), filter var(--dur-fast);
 }
 
 .source-chip:hover:not(:disabled) {
@@ -803,7 +801,7 @@ select:focus-visible,
 }
 
 .source-chip:active:not(:disabled) {
-  transform: scale(0.97);
+  filter: brightness(0.94);
 }
 
 .source-chip.is-checked {
@@ -2228,7 +2226,7 @@ select:focus-visible,
   place-items: center;
   border-radius: var(--radius-full);
   color: var(--on-surface-variant);
-  transition: background var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+  transition: background var(--dur-fast), color var(--dur-fast), filter var(--dur-fast);
 }
 
 .transport button:hover:not(:disabled) {
@@ -2237,7 +2235,7 @@ select:focus-visible,
 }
 
 .transport button:active:not(:disabled) {
-  transform: scale(0.9);
+  filter: brightness(0.9);
 }
 
 .transport .transport__play {
@@ -2542,7 +2540,7 @@ select:focus-visible,
   border-radius: var(--radius-md);
   color: var(--on-surface-variant);
   text-align: left;
-  transition: color var(--dur), background var(--dur), transform var(--dur);
+  transition: color var(--dur), background var(--dur), box-shadow var(--dur);
 }
 
 .lyric-line:hover {
@@ -2557,7 +2555,7 @@ select:focus-visible,
 .lyric-line.is-active {
   background: color-mix(in oklab, var(--primary-container) 56%, transparent);
   color: var(--on-surface);
-  transform: translateX(0.18rem);
+  box-shadow: inset 0.18rem 0 0 var(--primary);
 }
 
 .lyric-line__time {
@@ -3566,44 +3564,36 @@ select:focus-visible,
 @keyframes page-in {
   from {
     opacity: 0;
-    transform: translateY(0.45rem);
   }
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
 @keyframes drawer-in {
   from {
     opacity: 0;
-    transform: translateY(0.8rem) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(0.6rem) scale(0.975);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes menu-in {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(-0.2rem);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
   }
 }
 
@@ -3619,11 +3609,9 @@ select:focus-visible,
 @keyframes snackbar-in {
   from {
     opacity: 0;
-    transform: translate(-50%, 0.75rem) scale(0.97);
   }
   to {
     opacity: 1;
-    transform: translate(-50%, 0) scale(1);
   }
 }
 
@@ -3904,7 +3892,7 @@ select:focus-visible,
   color: var(--on-surface-variant);
   font-size: 0.64rem;
   font-weight: 650;
-  transition: background var(--dur), border-color var(--dur), color var(--dur), transform var(--dur-fast);
+  transition: background var(--dur), border-color var(--dur), color var(--dur), filter var(--dur-fast);
 }
 
 .result-filter-trigger:hover,
@@ -3915,7 +3903,7 @@ select:focus-visible,
 }
 
 .result-filter-trigger:active {
-  transform: scale(0.96);
+  filter: brightness(0.94);
 }
 
 .result-filter-trigger.is-active {
